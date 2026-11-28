@@ -38,6 +38,7 @@
 body {
   margin: 0;
   background: var(--bg);
+  overflow-x: hidden;
 }
 .app {
   max-width: 720px;
@@ -325,4 +326,75 @@ td {
 .cardlist {
   padding-left: 20px;
   line-height: 1.5;
+}
+
+.small-text {
+  font-size: 0.8rem;
+}
+.staff {
+  color: var(--fg);
+  max-width: 260px;
+  margin: 4px 0 12px;
+}
+.staff.wide {
+  max-width: 560px;
+}
+.staff svg {
+  display: block;
+}
+
+.piano {
+  width: 100%;
+  max-width: 520px;
+  display: block;
+  margin: 8px 0;
+}
+.piano .white {
+  fill: #fff;
+  stroke: #444;
+}
+.piano .black {
+  fill: #222;
+  stroke: #222;
+}
+.piano .white.on {
+  fill: #9cc3f5;
+}
+.piano .black.on {
+  fill: #1f5fbf;
+}
+.piano .label {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--fg);
+}
+.piano .label.on-black {
+  fill: #fff;
+  font-size: 8px;
+}
+.circle {
+  width: 100%;
+  max-width: 320px;
+  display: block;
+  margin: 8px auto;
+}
+.circle .ring {
+  fill: none;
+  stroke: var(--line);
+}
+.circle .hl {
+  fill: var(--accent);
+  opacity: 0.25;
+}
+.circle .major {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--fg);
+}
+.circle .major.on {
+  fill: var(--accent);
+}
+.circle .minor {
+  font-size: 10px;
+  fill: var(--muted);
 }

@@ -1,18 +1,7 @@
 import { dueToday, enabledCards, isUnlocked, localDay, newCardsToday, unlockedTonics } from '../srs/session';
 import { INTRODUCTION_ORDER, toDisplay } from '../theory';
+import { bestStreak, currentStreak } from '../srs/streak';
 import { useCards, useProgress } from './store';
-
-/** Days in a row (ending today, or yesterday if not practised yet today) with at least one answer. */
-export function streak(days: Set<string>, now: Date): number {
-  const d = new Date(now);
-  if (!days.has(localDay(d))) d.setDate(d.getDate() - 1);
-  let n = 0;
-  while (days.has(localDay(d))) {
-    n++;
-    d.setDate(d.getDate() - 1);
-  }
-  return n;
-}
 
 export function Home() {
   const state = useProgress();
@@ -40,8 +29,9 @@ export function Home() {
           <div>new today</div>
         </div>
         <div class="tile">
-          <div class="big">{streak(days, now)}</div>
+          <div class="big">{currentStreak(days, now)}</div>
           <div>day streak</div>
+          <div class="muted small-text">best: {bestStreak(days)}</div>
         </div>
       </div>
       <a class="button primary large" href="#/session">

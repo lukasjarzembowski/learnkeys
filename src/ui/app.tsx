@@ -3,6 +3,7 @@
  * address after "#", e.g. #/session or #/settings.
  */
 import { useEffect, useState } from 'preact/hooks';
+import { CheckScreen } from './check';
 import { Home } from './home';
 import { SessionScreen } from './session';
 import { SettingsScreen } from './settings';
@@ -27,6 +28,7 @@ export function App() {
   if (route.startsWith('/session')) screen = <SessionScreen />;
   else if (route.startsWith('/settings')) screen = <SettingsScreen />;
   else if (route.startsWith('/stats')) screen = <StatsScreen />;
+  else if (route.startsWith('/check')) screen = <CheckScreen />;
   else screen = <Home />;
   return (
     <div class="app">

@@ -12,6 +12,7 @@ import type { ReviewEntry, StoredCard } from '../srs/state';
 import { toAscii, toDisplay } from '../theory';
 import { AnswerInput, useKeys } from './inputs';
 import { Lesson } from './lesson';
+import { TrebleStaff } from './staff';
 import { getState, setState, useCards, useProgress } from './store';
 
 interface Feedback {
@@ -122,12 +123,7 @@ export function SessionScreen() {
       <TopBar answered={answered} startedAt={startedAt.current} limitMs={limitMs} />
       <section class="question">
         <p class="prompt">{card.prompt}</p>
-        {card.signature && (
-          <p class="signature-text">
-            Key signature:{' '}
-            {card.signature.accidentals.length ? card.signature.accidentals.map(toDisplay).join(' ') : 'no sharps or flats'}
-          </p>
-        )}
+        {card.signature && <TrebleStaff tonic={card.keyTonic} label="Treble staff with a key signature" />}
       </section>
       {feedback ? (
         <FeedbackPanel feedback={feedback} opts={opts} onRate={changeRating} onNext={next} />
@@ -229,6 +225,7 @@ function FeedbackPanel(props: {
           Correct answer: <b>{answerText(f.card.answer, props.opts)}</b>
         </p>
       )}
+      {(f.card.kind === 'key-sig' || f.card.kind === 'count') && <TrebleStaff tonic={f.card.keyTonic} />}
       <ul class="explain">
         {lines.map((l) => (
           <li>{l}</li>

@@ -2,7 +2,8 @@
 # Job "test": type-checks the TypeScript code and runs all Vitest tests.
 # Job "answer-key": rebuilds the answer key with Python + music21 and fails
 #   if it differs in any way from tests/reference/answer-key.json.
-# (Phase 5 will add a GitHub Pages deploy job that needs both of these.)
+# Job "deploy": only on pushes to main, and only if both jobs above passed:
+#   builds the app and publishes it to GitHub Pages.
 name: CI
 
 on:
@@ -47,3 +48,31 @@ jobs:
             diff /tmp/key.json tests/reference/answer-key.json | head -50
             exit 1
           fi
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [test, answer-key]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4

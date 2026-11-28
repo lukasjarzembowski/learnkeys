@@ -1,10 +1,11 @@
 /**
  * Short lesson shown when a new key is introduced. Everything comes from the engine.
- * (Phase 3 adds the treble staff, the piano keyboard and the circle of fifths.)
  */
 import { chordNotes, findKey, intervalName, minorKeyName, toDisplay, type Note } from '../theory';
 import { orderOfFlatsText, orderOfSharpsText, signatureAid } from '../cards/aids';
 import { chordName, romanLabel, scaleName } from '../cards/names';
+import { CircleOfFifths, PianoKeyboard } from './diagrams';
+import { TrebleStaff } from './staff';
 
 export function Lesson(props: { tonic: Note; longNames: boolean; onDone: () => void }) {
   const key = findKey(props.tonic);
@@ -15,6 +16,7 @@ export function Lesson(props: { tonic: Note; longNames: boolean; onDone: () => v
     <section class="lesson">
       <h2>New key: {toDisplay(key.tonic)} major</h2>
       <h3>Key signature</h3>
+      <TrebleStaff tonic={key.tonic} label={`Key signature of ${toDisplay(key.tonic)} major`} />
       <p>
         {sig.type === 'none'
           ? 'No sharps or flats.'
@@ -26,6 +28,8 @@ export function Lesson(props: { tonic: Note; longNames: boolean; onDone: () => v
       <p>Relative minor: the key of {minorKeyName(key.relativeMinor)} (it starts on the 6th degree).</p>
 
       <h3>The {scaleName(key.tonic)}</h3>
+      <TrebleStaff tonic={key.tonic} notes={[...key.scale, key.tonic]} label={`The ${scaleName(key.tonic)} on a staff`} />
+      <PianoKeyboard scale={key.scale} />
       <table>
         <thead>
           <tr>
@@ -57,6 +61,9 @@ export function Lesson(props: { tonic: Note; longNames: boolean; onDone: () => v
           ))}
         </tbody>
       </table>
+      <h3>Circle of fifths</h3>
+      <CircleOfFifths highlight={key.tonic} />
+      <p class="muted center">Major keys outside, their relative minor keys inside.</p>
       <button type="button" class="button primary large" onClick={props.onDone}>
         Start practising
       </button>

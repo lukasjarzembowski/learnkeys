@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "preact": "^10.29.8",
-    "ts-fsrs": "^5.3.2"
+    "ts-fsrs": "^5.3.2",
+    "vexflow": "^5.0.0"
   }
 }
