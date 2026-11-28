@@ -1,0 +1,48 @@
+# Runs on every push and pull request.
+# Job "test": type-checks the TypeScript code and runs all Vitest tests.
+# Job "answer-key": rebuilds the answer key with Python + music21 and fails
+#   if it differs in any way from tests/reference/answer-key.json.
+# (Phase 5 will add a GitHub Pages deploy job that needs both of these.)
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  answer-key:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+      - run: pip install -r tools/requirements.txt
+      - run: python tools/build_answer_key.py /tmp/key.json
+      - name: Compare with the committed answer key
+        run: |
+          if cmp -s /tmp/key.json tests/reference/answer-key.json; then
+            echo "Answer key reproduced exactly."
+          else
+            echo "::error::The rebuilt answer key differs from tests/reference/answer-key.json"
+            diff /tmp/key.json tests/reference/answer-key.json | head -50
+            exit 1
+          fi
