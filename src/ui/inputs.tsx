@@ -67,7 +67,7 @@ export function NoteGrid(props: { onNote: (n: Note) => void; showDoubles: boolea
             aria-label={toDisplay(note(l, acc))}
           >
             {l}
-            <span class="acc">{acc === 0 ? '♮' : accidentalSymbol(acc)}</span>
+            {acc !== 0 && <span class="acc">{accidentalSymbol(acc)}</span>}
           </button>
         )),
       )}
