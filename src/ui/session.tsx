@@ -12,6 +12,7 @@ import type { ReviewEntry, StoredCard } from '../srs/state';
 import { toAscii, toDisplay } from '../theory';
 import { AnswerInput, useKeys } from './inputs';
 import { Lesson } from './lesson';
+import { markPending, syncNow, useSync } from './syncstore';
 import { TrebleStaff } from './staff';
 import { getState, setState, useCards, useProgress } from './store';
 
@@ -59,12 +60,14 @@ export function SessionScreen() {
     setFeedback({ card: current, response, result, entry: rec.entry, previous: rec.previous, rating, elapsedMs });
     setAnswered((n) => n + 1);
     await setState(rec.state);
+    markPending();
   }
 
   async function changeRating(r: RatingName) {
     if (!feedback || r === feedback.rating) return;
     setFeedback({ ...feedback, rating: r });
     await setState(overrideRating(getState(), feedback.entry, feedback.previous, r));
+    markPending();
   }
 
   function next() {
@@ -98,6 +101,7 @@ export function SessionScreen() {
           onDone={async () => {
             const s = getState();
             await setState({ ...s, lessonsSeen: [...s.lessonsSeen, toAscii(lesson)] });
+            markPending();
             setCurrent(pickNext(getState(), cards, new Date(), last));
           }}
         />
@@ -106,15 +110,7 @@ export function SessionScreen() {
   }
 
   if (!current && !feedback) {
-    return (
-      <main class="screen center">
-        <h2>Session done</h2>
-        <p>{answered} answers. Your progress is saved on this device.</p>
-        <a class="button primary large" href="#/">
-          Home
-        </a>
-      </main>
-    );
+    return <SessionDone answered={answered} />;
   }
 
   const card = feedback?.card ?? current!;
@@ -245,4 +241,31 @@ function FeedbackPanel(props: {
       </button>
     </section>
   );
+}
+
+function SessionDone(props: { answered: number }) {
+  const sync = useSync();
+  // Sync after each session (does nothing if sync is not set up).
+  useEffect(() => {
+    void syncNow();
+  }, []);
+  return (
+    <main class="screen center">
+      <h2>Session done</h2>
+      <p>{props.answered} answers. Your progress is saved on this device.</p>
+      <SyncLine sync={sync} />
+      <a class="button primary large" href="#/">
+        Home
+      </a>
+    </main>
+  );
+}
+
+export function SyncLine(props: { sync: ReturnType<typeof useSync> }) {
+  const s = props.sync;
+  if (!s.token) return null;
+  if (s.running) return <p class="muted">Syncing…</p>;
+  if (s.lastError) return <p class="sync-error">Sync: {s.lastError}</p>;
+  if (s.lastSyncAt) return <p class="muted">Last sync: {new Date(s.lastSyncAt).toLocaleString()}</p>;
+  return <p class="muted">Not synced yet.</p>;
 }

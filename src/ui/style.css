@@ -398,3 +398,25 @@ td {
   font-size: 10px;
   fill: var(--muted);
 }
+
+.sync-error {
+  color: var(--bad);
+}
+.setting input[type='text'],
+.setting input[type='password'] {
+  font: inherit;
+  padding: 6px;
+  width: 55%;
+  min-width: 0;
+}
+.guide {
+  margin: 12px 0;
+  line-height: 1.5;
+}
+.guide summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+code {
+  font-size: 0.9em;
+}

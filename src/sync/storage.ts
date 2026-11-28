@@ -25,10 +25,12 @@ export class MemoryBackend implements StorageBackend {
 
 const DB_NAME = 'key-trainer';
 const STORE = 'kv';
-const RECORD = 'progress';
 
 export class IndexedDbBackend implements StorageBackend {
   private db: Promise<IDBDatabase> | null = null;
+
+  /** `record` = name of the saved value: "progress" (synced) or "sync-config" (this device only). */
+  constructor(private record = 'progress') {}
 
   private open(): Promise<IDBDatabase> {
     this.db ??= new Promise((resolve, reject) => {
@@ -43,7 +45,7 @@ export class IndexedDbBackend implements StorageBackend {
   async load(): Promise<string | null> {
     const db = await this.open();
     return new Promise((resolve, reject) => {
-      const req = db.transaction(STORE, 'readonly').objectStore(STORE).get(RECORD);
+      const req = db.transaction(STORE, 'readonly').objectStore(STORE).get(this.record);
       req.onsuccess = () => resolve((req.result as string | undefined) ?? null);
       req.onerror = () => reject(req.error);
     });
@@ -53,7 +55,7 @@ export class IndexedDbBackend implements StorageBackend {
     const db = await this.open();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE, 'readwrite');
-      tx.objectStore(STORE).put(json, RECORD);
+      tx.objectStore(STORE).put(json, this.record);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });

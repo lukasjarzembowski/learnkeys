@@ -1,7 +1,10 @@
 import { dueToday, enabledCards, isUnlocked, localDay, newCardsToday, unlockedTonics } from '../srs/session';
 import { INTRODUCTION_ORDER, toDisplay } from '../theory';
 import { bestStreak, currentStreak } from '../srs/streak';
+import { useEffect } from 'preact/hooks';
+import { SyncLine } from './session';
 import { useCards, useProgress } from './store';
+import { syncNow, useSync } from './syncstore';
 
 export function Home() {
   const state = useProgress();
@@ -15,6 +18,10 @@ export function Home() {
   const newLeft = Math.min(fresh, Math.max(0, state.settings.newCardsPerDay - newCardsToday(state, now)));
   const days = new Set(state.reviews.map((r) => localDay(new Date(r.at))));
   const next = INTRODUCTION_ORDER[unlocked.length];
+  const sync = useSync();
+  useEffect(() => {
+    if (sync.pending) void syncNow();
+  }, []);
 
   return (
     <main class="screen home">
@@ -41,6 +48,7 @@ export function Home() {
         Keys so far: {unlocked.map((t) => toDisplay(t)).join(', ')}
         {next && <> · next: {toDisplay(next)} major</>}
       </p>
+      <SyncLine sync={sync} />
       <nav class="row">
         <a class="button" href="#/stats">
           Stats

@@ -1,5 +1,7 @@
 import type { Settings } from '../srs/settings';
 import { getState, setState, useProgress } from './store';
+import { SyncSettings } from './syncsettings';
+import { markPending } from './syncstore';
 
 type NumKey = { [K in keyof Settings]: Settings[K] extends number ? K : never }[keyof Settings];
 type BoolKey = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings];
@@ -23,8 +25,10 @@ const SWITCHES: { key: BoolKey; label: string }[] = [
 export function SettingsScreen() {
   const state = useProgress();
   const s = state.settings;
-  const update = (patch: Partial<Settings>) =>
-    setState({ ...getState(), settings: { ...getState().settings, ...patch, updatedAt: new Date().toISOString() } });
+  const update = async (patch: Partial<Settings>) => {
+    await setState({ ...getState(), settings: { ...getState().settings, ...patch, updatedAt: new Date().toISOString() } });
+    markPending();
+  };
 
   return (
     <main class="screen settings">
@@ -66,6 +70,7 @@ export function SettingsScreen() {
         ))}
       </section>
       <p class="muted">Changes are saved immediately on this device.</p>
+      <SyncSettings />
     </main>
   );
 }
